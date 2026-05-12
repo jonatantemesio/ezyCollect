@@ -1,0 +1,70 @@
+{
+  "info": {
+    "name": "EzyCollect API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Create Payment",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "url": "{{baseUrl}}/api/v1/payments",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"firstName\": \"John\",\n  \"lastName\": \"Doe\",\n  \"zipCode\": \"10001\",\n  \"cardNumber\": \"4111111111111111\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Register Webhook",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "url": "{{baseUrl}}/api/v1/webhooks",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"url\": \"https://example.com/webhook\"\n}"
+        }
+      }
+    },
+    {
+      "name": "List Webhooks",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/webhooks"
+      }
+    },
+    {
+      "name": "Toggle Webhook",
+      "request": {
+        "method": "PUT",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "url": "{{baseUrl}}/api/v1/webhooks/1/toggle",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"active\": false\n}"
+        }
+      }
+    },
+    {
+      "name": "Get Delivery Logs",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/webhooks/1/deliveries"
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    }
+  ]
+}

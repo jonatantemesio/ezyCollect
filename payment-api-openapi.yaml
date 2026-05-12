@@ -1,0 +1,217 @@
+openapi: 3.0.3
+info:
+  title: EzyCollect Payment API
+  version: 1.0.0
+  description: Payment processing and webhook management API.
+servers:
+  - url: http://localhost:8080
+paths:
+  /api/v1/payments:
+    post:
+      summary: Create payment
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PaymentRequest'
+            example:
+              firstName: John
+              lastName: Doe
+              zipCode: "10001"
+              cardNumber: "4111111111111111"
+      responses:
+        '201':
+          description: Payment created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentResponse'
+              example:
+                paymentId: 1
+                firstName: John
+                lastName: Doe
+                zipCode: "10001"
+                maskedCardNumber: "**** **** **** 1111"
+                createdAt: "2026-05-11T10:00:00Z"
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              example:
+                code: VALIDATION_ERROR
+                message: Request validation failed
+                details: ["cardNumber: cardNumber must contain 13 to 19 digits"]
+                timestamp: "2026-05-11T10:00:00Z"
+  /api/v1/webhooks:
+    post:
+      summary: Register webhook endpoint
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WebhookRequest'
+            example:
+              url: https://example.com/webhook
+      responses:
+        '201':
+          description: Webhook created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebhookResponse'
+    get:
+      summary: List webhooks
+      responses:
+        '200':
+          description: List of webhooks
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/WebhookResponse'
+  /api/v1/webhooks/{webhookId}/toggle:
+    put:
+      summary: Enable or disable a webhook
+      parameters:
+        - in: path
+          name: webhookId
+          required: true
+          schema:
+            type: integer
+            format: int64
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                active:
+                  type: boolean
+            example:
+              active: true
+      responses:
+        '200':
+          description: Updated webhook
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebhookResponse'
+  /api/v1/webhooks/{webhookId}/deliveries:
+    get:
+      summary: List webhook delivery logs
+      parameters:
+        - in: path
+          name: webhookId
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: Delivery logs
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/WebhookDeliveryLogResponse'
+components:
+  schemas:
+    PaymentRequest:
+      type: object
+      required: [firstName, lastName, zipCode, cardNumber]
+      properties:
+        firstName:
+          type: string
+        lastName:
+          type: string
+        zipCode:
+          type: string
+        cardNumber:
+          type: string
+    PaymentResponse:
+      type: object
+      properties:
+        paymentId:
+          type: integer
+          format: int64
+        firstName:
+          type: string
+        lastName:
+          type: string
+        zipCode:
+          type: string
+        maskedCardNumber:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+    WebhookRequest:
+      type: object
+      required: [url]
+      properties:
+        url:
+          type: string
+    WebhookResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        url:
+          type: string
+        active:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+        lastTriggeredAt:
+          type: string
+          format: date-time
+    WebhookDeliveryLogResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        webhookId:
+          type: integer
+          format: int64
+        paymentId:
+          type: integer
+          format: int64
+        status:
+          type: string
+        attemptCount:
+          type: integer
+        lastError:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        nextRetryAt:
+          type: string
+          format: date-time
+    ApiErrorResponse:
+      type: object
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        details:
+          type: array
+          items:
+            type: string
+        timestamp:
+          type: string
+          format: date-time
