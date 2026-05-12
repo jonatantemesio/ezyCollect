@@ -1,0 +1,41 @@
+spring:
+  application:
+    name: ezycollect-backend
+  datasource:
+    url: ${DB_URL:jdbc:mysql://localhost:3306/ezycollect}
+    username: ${DB_USERNAME:ezycollect}
+    password: ${DB_PASSWORD:ezycollect}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: true
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+server:
+  port: ${SERVER_PORT:8080}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+app:
+  encryption-key: ${ENCRYPTION_KEY:0123456789ABCDEF0123456789ABCDEF}
+  webhook:
+    max-retries: ${WEBHOOK_MAX_RETRIES:5}
+    initial-backoff-millis: ${WEBHOOK_INITIAL_BACKOFF_MILLIS:1000}
+
+logging:
+  level:
+    root: INFO
+    com.ezycollect: INFO
